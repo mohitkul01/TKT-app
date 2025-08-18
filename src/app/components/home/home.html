@@ -1,0 +1,27 @@
+<div class="home-container">
+  @if (isLoggedIn()) {
+    <div class="user-profile">
+      <h1>Welcome, {{userName()}}</h1>
+      
+      <div class="user-details">
+        <h2>Your Profile</h2>
+        <div class="profile-info">
+          <p><strong>Email:</strong> {{user()?.email}}</p>
+          <p><strong>Name:</strong> {{user()?.displayName}}</p>
+        </div>
+      </div>
+
+      <button class="logout-button" (click)="logout()">
+        Logout
+      </button>
+    </div>
+  } @else {
+    <div class="login-prompt">
+      <h1>Welcome to The App</h1>
+      <p>Please login to access your profile</p>
+      <button class="login-button" routerLink="/login">
+        Login
+      </button>
+    </div>
+  }
+</div>

@@ -1,0 +1,108 @@
+import { Injectable, signal, computed } from '@angular/core';
+import { initializeApp } from 'firebase/app';
+import { 
+  createUserWithEmailAndPassword, 
+  getAuth, 
+  onAuthStateChanged, 
+  signInWithEmailAndPassword,
+  User as FirebaseUser, 
+  GoogleAuthProvider,
+  signInWithPopup
+} from 'firebase/auth';
+import { environment } from '../../environments/environments';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+
+interface UserData {
+  name: string;
+  email: string;
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AuthService {
+  private auth = getAuth(initializeApp(environment.firebaseConfig));
+  private readonly currentUser = signal<FirebaseUser | null>(null);
+  
+  // Computed signals for commonly used values
+  readonly isAuthenticated = computed(() => this.currentUser() !== null);
+  readonly userEmail = computed(() => this.currentUser()?.email ?? null);
+
+  constructor(private http: HttpClient) {
+    onAuthStateChanged(this.auth, (user) => {
+      this.currentUser.set(user);
+    });
+  }
+  getCurrentUser() {
+    return this.currentUser;
+  }
+
+  async signInWithGoogle(): Promise<string> {
+    try {
+      const provider = new GoogleAuthProvider()
+      const result = await signInWithPopup(this.auth, provider)
+      const user = result.user;
+
+      await this.addUserData({
+        name: user.displayName || '',
+        email: user.email || ''
+      })
+
+      return `Signed in as ${user.email}`
+    } catch (error: any) {
+      throw new Error(error.message)
+    }
+  }
+
+  async signUp(email: string, password: string): Promise<string> {
+    try {
+      const userCredential = await createUserWithEmailAndPassword(this.auth, email, password);
+      return `Signed up as ${userCredential.user.email}`;
+    } catch (error: any) {
+      throw new Error(error.message);
+    }
+  }
+
+  async signIn(email: string, password: string): Promise<string> {
+    try {
+      const userCredential = await signInWithEmailAndPassword(this.auth, email, password);
+      return `Signed in as ${userCredential.user.email}`;
+    } catch (error: any) {
+      throw new Error(error.message);
+    }
+  }
+
+  async signOut(): Promise<void> {
+    try {
+      await this.auth.signOut();
+      this.currentUser.set(null);
+    } catch (error: any) {
+      throw new Error(error.message);
+    }
+  }
+
+  private async getAuthHeaders(): Promise<HttpHeaders> {
+    const user = this.currentUser();
+    if (!user) throw new Error('No user signed in');
+    const idToken = await user.getIdToken();
+    return new HttpHeaders().set('Authorization', `Bearer ${idToken}`);
+  }
+
+  async addUserData(userData: UserData): Promise<any> {
+    try {
+      const headers = await this.getAuthHeaders();
+      return this.http.post('http://127.0.0.1:5000/add-user', userData, { headers }).toPromise();
+    } catch (error: any) {
+      throw new Error(`Failed to add user data: ${error.message}`);
+    }
+  }
+
+  async getUserData(): Promise<any> {
+    try {
+      const headers = await this.getAuthHeaders();
+      return this.http.get('http://127.0.0.1:5000/get-user', { headers }).toPromise();
+    } catch (error: any) {
+      throw new Error(`Failed to get user data: ${error.message}`);
+    }
+  }
+}
