@@ -23,6 +23,8 @@ interface UserData {
 export class AuthService {
   private auth = getAuth(initializeApp(environment.firebaseConfig));
   private readonly currentUser = signal<FirebaseUser | null>(null);
+  private readonly API_URL = 'http://localhost:5000'
+  isEmailVerified = signal<boolean>(false);
   
   // Computed signals for commonly used values
   readonly isAuthenticated = computed(() => this.currentUser() !== null);
@@ -105,4 +107,33 @@ export class AuthService {
       throw new Error(`Failed to get user data: ${error.message}`);
     }
   }
+
+  async sendVerificationCode(email: string): Promise<void> {
+    try {
+      const headers = await this.getAuthHeaders()
+      await this.http.post(`${this.API_URL}/send-verification`, { email }, { headers }).toPromise();
+    } catch (error: any) {
+      throw new Error(`Failed to send verification code: ${error.message}`);
+    }
+  }
+
+  async verifyCode(email: string, name: string, code: string): Promise<void> {
+    try {
+      const headers = await this.getAuthHeaders()
+      await this.http.post(`${this.API_URL}/verify-code`, { email, code }, { headers }).toPromise(); 
+      this.isEmailVerified.set(true); 
+
+      const user = this.currentUser();
+      console.log('User from verifyCode:', user);
+      if (user) {
+        await this.addUserData({
+          name: name || email.split('@')[0].replace(/[^a-zA-Z0-9]/g, ''),
+          email: user.email || ''
+        });
+      }
+    } catch (error: any) {
+      throw new Error(`Failed to verify code: ${error.message}`);
+    }
+  }
 }
+

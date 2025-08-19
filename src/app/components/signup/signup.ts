@@ -10,7 +10,7 @@ import { FormsModule } from '@angular/forms';
   styleUrl: './signup.scss'
 })
 export class Signup {
-  name: string = '';
+  displayName: string = '';
   email: string = '';
   password: string = '';
   confirmPassword: string = '';
@@ -25,8 +25,10 @@ export class Signup {
 
     try {
       await this.authService.signUp(this.email, this.password)
-      // await this.authService.addUserData({name: this.name, email:this.email});
-      this.router.navigate(['/']);
+      await this.authService.sendVerificationCode(this.email);
+      this.router.navigate(['/verify-email'], {
+        state: { name: this.displayName }
+      });
     } catch (error) {
       alert(error);
       console.error('Signup failed. Please try again.', error);
