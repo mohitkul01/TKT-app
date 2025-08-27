@@ -9,7 +9,7 @@ import {
   GoogleAuthProvider,
   signInWithPopup
 } from 'firebase/auth';
-import { environment } from '../../environments/environments';
+import { environment } from '../../environments/environment';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 
@@ -32,7 +32,7 @@ export class AuthService {
   readonly userEmail = computed(() => this.currentUser()?.email ?? null);
 
   constructor(private http: HttpClient) {
-    onAuthStateChanged(this.auth, (user) => {
+    onAuthStateChanged(this.auth, (user: FirebaseUser | null) => {
       this.currentUser.set(user);
     });
   }

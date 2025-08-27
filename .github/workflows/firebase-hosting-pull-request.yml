@@ -13,7 +13,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: npm ci && npm run build
+      - name: Install dependencies
+        run: npm ci
+      - name: Inject Firebase config
+        env:
+          FIREBASE_CONFIG: ${{ secrets.FIREBASE_CONFIG }}
+        run: |
+          echo "export const environment = {
+            production: true,
+            firebaseConfig: $FIREBASE_CONFIG
+          };" > src/environments/environment.prod.ts
+      - name: Debug environment file
+        run: cat src/environments/environment.prod.ts
+      - name: Build Angular app
+        run: npm run build -- --configuration production
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
