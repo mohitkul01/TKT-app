@@ -11,6 +11,7 @@ import {
 } from 'firebase/auth';
 import { environment } from '../../environments/environments';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 
 interface UserData {
   name: string;
@@ -23,6 +24,8 @@ interface UserData {
 export class AuthService {
   private auth = getAuth(initializeApp(environment.firebaseConfig));
   private readonly currentUser = signal<FirebaseUser | null>(null);
+  private readonly API_URL = 'http://0.0.0.0:8080'
+  isEmailVerified = signal<boolean>(false);
   
   // Computed signals for commonly used values
   readonly isAuthenticated = computed(() => this.currentUser() !== null);
@@ -43,10 +46,10 @@ export class AuthService {
       const result = await signInWithPopup(this.auth, provider)
       const user = result.user;
 
-      await this.addUserData({
-        name: user.displayName || '',
-        email: user.email || ''
-      })
+      // await this.addUserData({
+      //   name: user.displayName || '',
+      //   email: user.email || ''
+      // })
 
       return `Signed in as ${user.email}`
     } catch (error: any) {
@@ -54,10 +57,21 @@ export class AuthService {
     }
   }
 
-  async signUp(email: string, password: string): Promise<string> {
+  async signUp(email: string, password: string, userName: string): Promise<string> {
     try {
       const userCredential = await createUserWithEmailAndPassword(this.auth, email, password);
-      return `Signed up as ${userCredential.user.email}`;
+      const user = userCredential.user;
+      const response = await this.addUserData({
+        name: userName || email.split('@')[0].replace(/[^a-zA-Z0-9]/g, '') || '',
+        email: user.email || ''
+      });
+      console.log('User data added (signup service):', response);
+
+      this.isEmailVerified.set(response.is_verified);
+      if (!response.is_verified) {
+        await this.sendVerificationCode(user.email || '');
+      }
+      return `Signed up as ${user.email}`;
     } catch (error: any) {
       throw new Error(error.message);
     }
@@ -66,6 +80,8 @@ export class AuthService {
   async signIn(email: string, password: string): Promise<string> {
     try {
       const userCredential = await signInWithEmailAndPassword(this.auth, email, password);
+      const user = userCredential.user;
+
       return `Signed in as ${userCredential.user.email}`;
     } catch (error: any) {
       throw new Error(error.message);
@@ -76,6 +92,7 @@ export class AuthService {
     try {
       await this.auth.signOut();
       this.currentUser.set(null);
+      
     } catch (error: any) {
       throw new Error(error.message);
     }
@@ -91,7 +108,7 @@ export class AuthService {
   async addUserData(userData: UserData): Promise<any> {
     try {
       const headers = await this.getAuthHeaders();
-      return this.http.post('http://127.0.0.1:5000/add-user', userData, { headers }).toPromise();
+      return firstValueFrom(this.http.post(`${this.API_URL}/add-user`, userData, { headers }));
     } catch (error: any) {
       throw new Error(`Failed to add user data: ${error.message}`);
     }
@@ -100,9 +117,38 @@ export class AuthService {
   async getUserData(): Promise<any> {
     try {
       const headers = await this.getAuthHeaders();
-      return this.http.get('http://127.0.0.1:5000/get-user', { headers }).toPromise();
+      return firstValueFrom(this.http.get(`${this.API_URL}/get-user`, { headers }));
     } catch (error: any) {
       throw new Error(`Failed to get user data: ${error.message}`);
     }
   }
+
+  async sendVerificationCode(email: string): Promise<void> {
+    try {
+      const headers = await this.getAuthHeaders()
+      firstValueFrom(this.http.post(`${this.API_URL}/send-verification`, { email }, { headers }));
+    } catch (error: any) {
+      throw new Error(`Failed to send verification code: ${error.message}`);
+    }
+  }
+
+  async verifyCode(email: string, name: string, code: string): Promise<void> {
+    try {
+      const headers = await this.getAuthHeaders()
+      firstValueFrom(this.http.post(`${this.API_URL}/verify-code`, { email, code }, { headers })); 
+      this.isEmailVerified.set(true); 
+
+      const user = this.currentUser();
+      console.log('User from verifyCode:', user);
+      if (user) {
+        await this.addUserData({
+          name: name || email.split('@')[0].replace(/[^a-zA-Z0-9]/g, ''),
+          email: user.email || ''
+        });
+      }
+    } catch (error: any) {
+      throw new Error(`Failed to verify code: ${error.message}`);
+    }
+  }
 }
+

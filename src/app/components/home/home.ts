@@ -12,7 +12,7 @@ export class Home {
   user: any;
   
   isLoggedIn = computed(() => this.user() !== null)
-  userName = computed(() => this.user()?.displayName ?? 'Guest');
+  userName = computed(() => this.user()?.displayName);
 
   constructor(private authService: AuthService, private router: Router) {
     this.user = this.authService.getCurrentUser();
