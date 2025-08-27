@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "public": "dist/TKT-app",
+    "public": "dist/TKT-app/browser",
     "ignore": [
       "firebase.json",
       "**/.*",
