@@ -24,8 +24,8 @@ export class Signup {
     }
 
     try {
-      await this.authService.signUp(this.email, this.password)
-      await this.authService.sendVerificationCode(this.email);
+      await this.authService.signUp(this.email, this.password, this.displayName);
+      // await this.authService.sendVerificationCode(this.email);
       this.router.navigate(['/verify-email'], {
         state: { name: this.displayName }
       });
