@@ -18,6 +18,10 @@ jobs:
           FIREBASE_CONFIG: ${{ secrets.FIREBASE_CONFIG }}
         run: |
           echo "export const environment = {
+            production: false,
+            firebaseConfig: $FIREBASE_CONFIG
+          };" > src/environments/environment.ts
+          echo "export const environment = {
             production: true,
             firebaseConfig: $FIREBASE_CONFIG
           };" > src/environments/environment.prod.ts
