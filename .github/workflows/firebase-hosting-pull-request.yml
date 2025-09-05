@@ -36,3 +36,5 @@ jobs:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_EVENT_TKTNG }}
           projectId: event-tktng
+          expires: 24h
+          
