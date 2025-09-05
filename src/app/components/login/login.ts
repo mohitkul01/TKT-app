@@ -12,6 +12,7 @@ import { FormsModule } from '@angular/forms';
 export class Login {
   email: string = '';
   password: string = '';
+  errorMessage: string = '';
   constructor(private authService: AuthService, private router: Router) {}
 
   async login() {
@@ -32,5 +33,17 @@ export class Login {
       console.error('Google sign-in failed', error.message);
       alert(error.message || 'Google sign-in failed. Try Again.');
     }
+  }
+
+  async ssoSignIn() {
+    try {
+      await this.authService.signInWithGoogleOIDC();
+      await this.router.navigate(['/']);
+    } catch (error: any) {
+    console.error('SSO sign-in failed', error);
+    this.errorMessage = error.message.includes('FedCM') || error.message.includes('prompt') || error.message.includes('network')
+      ? 'SSO sign-in failed: Please allow third-party sign-in in browser settings, check your network, or try again.'
+      : `SSO sign-in failed: ${error.message}`;
+  }
   }
 }
