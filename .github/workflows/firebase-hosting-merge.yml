@@ -16,6 +16,7 @@ jobs:
       - name: Inject Firebase config
         env:
           FIREBASE_CONFIG: ${{ secrets.FIREBASE_CONFIG }}
+          BACKEND_URL: ${{ secrets.BACKEND_URL }}
         run: |
           echo "export const environment = {
             production: false,
