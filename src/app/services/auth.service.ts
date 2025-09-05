@@ -62,7 +62,7 @@ export class AuthService {
   private readonly currentUser = signal<User | FirebaseUser | null>(null);
   private readonly sessionId = signal<string | null>(null);
   // private readonly API_URL = 'https://127.0.0.1:8000';
-  private readonly API_URL = environment.BACKEND_URL;
+  private readonly API_URL = "https://event-ticketing-nonp.onrender.com"
   isEmailVerified = signal<boolean>(false);
 
   // Computed signals for commonly used values
