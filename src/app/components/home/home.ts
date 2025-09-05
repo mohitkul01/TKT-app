@@ -18,6 +18,14 @@ export class Home {
     this.user = this.authService.getCurrentUser();
   }
 
+  ngOnInit() {
+      this.ping();
+  }
+
+  async ping() {
+    await this.authService.pingService()
+  }
+
   async logout() {
     await this.authService.signOut()
     // await this.router.navigate(['/login'])

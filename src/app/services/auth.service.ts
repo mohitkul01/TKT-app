@@ -82,6 +82,24 @@ export class AuthService {
     );
   }
 
+  async pingService(): Promise<boolean> {
+    try {
+      const response = await fetch(`${this.API_URL}/ping`, {
+        method: 'GET',
+        credentials: 'include'
+      });
+      if (response.ok) {
+        console.log('Service pinged successfully');
+        return true;
+      }
+      console.error('Ping failed:', response.status);
+      return false;
+    } catch (error) {
+      console.error('Ping error:', error);
+      return false;
+    }
+  }
+
   private async waitForGoogleScript(): Promise<void> {
     const maxAttempts = 30;
     const delay = 1000;
