@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { AuthService } from '../../services/auth.service';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -13,14 +13,39 @@ export class Login {
   email: string = '';
   password: string = '';
   errorMessage: string = '';
+  pinged = signal(false);
+  private pingInterval: any;
   constructor(private authService: AuthService, private router: Router) {}
 
   ngOnInit() {
     this.ping();
+    this.startPingInterval();
   }
 
+  ngOnDestroy() {
+    if (this.pingInterval) {
+      clearInterval(this.pingInterval); // Clean up interval
+    }
+  }
+
+private startPingInterval() {
+  const getInterval = () => this.pinged() ? 840000 : 10000; // 14min if active, 10s if inactive
+  this.pingInterval = setInterval(() => {
+    this.ping();
+    clearInterval(this.pingInterval);
+    const intervalMs = getInterval();
+    this.pingInterval = setInterval(() => this.ping(), intervalMs);
+    console.log(`Next ping in ${intervalMs / 1000} seconds`);
+  }, getInterval());
+}
+
   async ping() {
-    await this.authService.pingService();
+    const response = await this.authService.pingService();
+    if (response === true) {
+      this.pinged.set(true);
+    } else {
+      this.pinged.set(false);
+    }
   }
 
   async login() {

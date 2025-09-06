@@ -11,9 +11,12 @@
       Sign in with Google
     </button>
 
-    <button class="google-button" (click)="ssoSignIn()">
+    <button class="google-button" [disabled]="!pinged()" (click)="ssoSignIn()">
       <img src="https://www.freepnglogos.com/uploads/google-logo-png/google-logo-png-google-icon-logo-png-transparent-svg-vector-bie-supply-14.png" alt="SSO logo">
       Sign in with SSO
+      @if (!pinged()) {
+        <span class="loader" (click)="ping()"></span>
+      }
     </button>
 
     <div class="divider">
