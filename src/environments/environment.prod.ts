@@ -1,4 +1,5 @@
 export const environment = {
   production: true,
-  firebaseConfig: {}
+  firebaseConfig: {},
+  BACKEND_URL: 'https://event-ticketing-nonp.onrender.com' // Production backend URL
 }

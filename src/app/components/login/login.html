@@ -4,6 +4,24 @@
       <h1>Welcome Back</h1>
       <p>Please sign in to continue</p>
     </div>
+
+    
+    <button class="google-button" (click)="signInWithGoogle()">
+      <img src="https://www.freepnglogos.com/uploads/google-logo-png/google-logo-png-google-icon-logo-png-transparent-svg-vector-bie-supply-14.png" alt="Google logo">
+      Sign in with Google
+    </button>
+
+    <button class="google-button" [disabled]="!pinged()" (click)="ssoSignIn()">
+      <img src="https://www.freepnglogos.com/uploads/google-logo-png/google-logo-png-google-icon-logo-png-transparent-svg-vector-bie-supply-14.png" alt="SSO logo">
+      Sign in with SSO
+      @if (!pinged()) {
+        <span class="loader" (click)="ping()"></span>
+      }
+    </button>
+
+    <div class="divider">
+      <span>OR</span>
+    </div>
     
     <form class="login-form" (ngSubmit)="login()">
       <div class="form-group">
@@ -29,14 +47,7 @@
       </button>
     </form>
 
-    <div class="divider">
-      <span>OR</span>
-    </div>
-
-    <button class="google-button" (click)="signInWithGoogle()">
-      <img src="https://www.freepnglogos.com/uploads/google-logo-png/google-logo-png-google-icon-logo-png-transparent-svg-vector-bie-supply-14.png" alt="Google logo">
-      Sign in with Google
-    </button>
+    
 
     <div class="login-footer">
       <p>Don't have an account? <a routerLink="/signup">Sign up</a></p>

@@ -18,6 +18,7 @@ jobs:
       - name: Inject Firebase config
         env:
           FIREBASE_CONFIG: ${{ secrets.FIREBASE_CONFIG }}
+          BACKEND_URL: ${{ secrets.BACKEND_URL }}
         run: |
           echo "export const environment = {
             production: false,
@@ -36,3 +37,5 @@ jobs:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_EVENT_TKTNG }}
           projectId: event-tktng
+          expires: 24h
+
