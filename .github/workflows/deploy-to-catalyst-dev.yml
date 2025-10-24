@@ -1,0 +1,35 @@
+name: Deploy Angular to Zoho Catalyst
+
+on:
+  push:
+    branches:
+      - dev
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '16'
+
+    - name: Install dependencies
+      run: npm install
+
+    - name: Build Angular app
+      run: npm run build -- --prod
+
+    - name: Install Catalyst CLI
+      run: npm install -g @zohocorp/catalyst-cli
+
+    - name: Deploy to Catalyst
+      env:
+        CATALYST_TOKEN: ${{ secrets.CATALYST_TOKEN }}
+      run: |
+        catalyst login --token $CATALYST_TOKEN
+        catalyst deploy --type webclient
